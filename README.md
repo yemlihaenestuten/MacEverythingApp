@@ -11,7 +11,7 @@
 Sistem durumu, pano geçmişi, dosya rafı, fan kontrolü, pencere yerleştirme ve daha fazlası tek uygulamada.<br>
 System stats, clipboard history, a file shelf, fan control, window layouts and more in one app.
 
-[![download](https://img.shields.io/github/v/release/yemlihaenestuten/MacEverythingApp?label=download&color=2ea043)](https://github.com/yemlihaenestuten/MacEverythingApp/releases/latest/download/MacEverythingApp.zip) ![platform](https://img.shields.io/badge/macOS-27%2B-black) ![chip](https://img.shields.io/badge/Apple%20silicon-555) ![languages](https://img.shields.io/badge/languages-T%C3%BCrk%C3%A7e%20%C2%B7%20English-8a63d2) ![network](https://img.shields.io/badge/network-none-0a7ea4) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![download](https://img.shields.io/badge/download-v2.0-2ea043)](https://github.com/yemlihaenestuten/MacEverythingApp/releases/latest/download/MacEverythingApp.zip) ![platform](https://img.shields.io/badge/macOS-27%2B-black) ![chip](https://img.shields.io/badge/Apple%20silicon-555) ![languages](https://img.shields.io/badge/languages-T%C3%BCrk%C3%A7e%20%C2%B7%20English-8a63d2) ![network](https://img.shields.io/badge/network-none-0a7ea4) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <img src="docs/images/notch_en.png" alt="MacEverythingApp notch panel" width="760">
 

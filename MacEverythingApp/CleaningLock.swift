@@ -23,7 +23,7 @@ final class CleaningLock: ObservableObject {
         guard !isLocked else { return }
         guard AXIsProcessTrusted() else {
             WindowManager.ensureAccess()
-            message = "Erişilebilirlik izni gerekli"
+            message = T("Erişilebilirlik izni gerekli", "Accessibility permission required")
             return
         }
         message = nil
@@ -41,7 +41,7 @@ final class CleaningLock: ObservableObject {
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            message = "Giriş kilidi oluşturulamadı (Giriş İzleme izni gerekebilir)"
+            message = T("Giriş kilidi oluşturulamadı (Giriş İzleme izni gerekebilir)", "Could not lock input (Input Monitoring permission may be needed)")
             CGRequestListenEventAccess()
             return
         }
@@ -156,15 +156,15 @@ struct CleaningOverlayView: View {
             Color.black.opacity(0.92)
             VStack(spacing: 14) {
                 Image(systemName: "keyboard").font(.system(size: 44))
-                Text("Temizlik modu").font(.title)
+                Text(T("Temizlik modu", "Cleaning mode")).font(.title)
                 Text(timeText)
                     .font(.system(size: 72, weight: .semibold, design: .monospaced))
-                Text("Klavye ve trackpad kilitli. Süre dolunca otomatik açılır.")
+                Text(T("Klavye ve trackpad kilitli. Süre dolunca otomatik açılır.", "Keyboard and trackpad are locked. They unlock automatically when time runs out."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 ProgressView(value: Double(lock.total - lock.remaining), total: Double(lock.total))
                     .frame(width: 320)
-                Text("Acil çıkış: Esc tuşuna 5 saniye basılı tutun")
+                Text(T("Acil çıkış: Esc tuşuna 5 saniye basılı tutun", "Emergency exit: hold Esc for 5 seconds"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

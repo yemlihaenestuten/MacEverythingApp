@@ -8,20 +8,20 @@ struct CleanerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Sistem Temizleyici").font(.title3.bold())
+                Text(T("Sistem Temizleyici", "System Cleaner")).font(.title3.bold())
                 Spacer()
-                Button("Tara") { cleaner.scan() }.disabled(cleaner.isScanning)
+                Button(T("Tara", "Scan")) { cleaner.scan() }.disabled(cleaner.isScanning)
             }
-            Text("Yalnızca kendiliğinden yeniden oluşan önbellek ve günlük klasörlerini tarar. macOS'un kendi servislerinin önbelleklerine (Apple hesabı, iCloud) dokunmaz. Silinenler Çöp Sepeti'ne taşınır, kalıcı silinmez.")
+            Text(T("Yalnızca kendiliğinden yeniden oluşan önbellek ve günlük klasörlerini tarar. macOS'un kendi servislerinin önbelleklerine (Apple hesabı, iCloud) dokunmaz. Silinenler Çöp Sepeti'ne taşınır, kalıcı silinmez.", "Scans only cache and log folders that rebuild themselves. It never touches macOS's own service caches (Apple Account, iCloud). Removed items go to the Trash, not deleted permanently."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             if cleaner.isScanning {
-                HStack { ProgressView().controlSize(.small); Text("Taranıyor…").font(.caption) }
+                HStack { ProgressView().controlSize(.small); Text(T("Taranıyor…", "Scanning…")).font(.caption) }
             }
 
             if cleaner.categories.isEmpty && !cleaner.isScanning {
-                Text("Taramak için 'Tara' düğmesine basın.")
+                Text(T("Taramak için 'Tara' düğmesine basın.", "Press 'Scan' to start."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -35,7 +35,7 @@ struct CleanerView: View {
                                 )) {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(cat.title).font(.caption.bold())
-                                        Text("\(cat.itemCount) öğe").font(.caption2).foregroundStyle(.secondary)
+                                        Text(T("\(cat.itemCount) öğe", "\(cat.itemCount) items")).font(.caption2).foregroundStyle(.secondary)
                                     }
                                 }
                                 Spacer()
@@ -48,16 +48,16 @@ struct CleanerView: View {
                 }
 
                 HStack {
-                    Button("Tümünü seç") { cleaner.selectAll(true) }
-                    Button("Hiçbirini seçme") { cleaner.selectAll(false) }
+                    Button(T("Tümünü seç", "Select all")) { cleaner.selectAll(true) }
+                    Button(T("Hiçbirini seçme", "Select none")) { cleaner.selectAll(false) }
                     Spacer()
-                    Text("Seçili: \(CleanerService.format(cleaner.selectedTotalBytes))").font(.caption.bold())
+                    Text(T("Seçili: ", "Selected: ") + CleanerService.format(cleaner.selectedTotalBytes)).font(.caption.bold())
                 }
 
                 Button {
                     cleaner.cleanSelected()
                 } label: {
-                    Label("Seçilenleri Çöp Sepeti'ne taşı", systemImage: "trash")
+                    Label(T("Seçilenleri Çöp Sepeti'ne taşı", "Move selected to Trash"), systemImage: "trash")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -68,11 +68,11 @@ struct CleanerView: View {
 
             if confirmingEmptyTrash {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Çöp Sepeti kalıcı olarak boşaltılacak. Bu işlem geri alınamaz.")
+                    Text(T("Çöp Sepeti kalıcı olarak boşaltılacak. Bu işlem geri alınamaz.", "The Trash will be emptied permanently. This cannot be undone."))
                         .font(.caption).foregroundStyle(.red)
                     HStack {
-                        Button("Vazgeç") { confirmingEmptyTrash = false }
-                        Button("Evet, kalıcı olarak boşalt") {
+                        Button(T("Vazgeç", "Cancel")) { confirmingEmptyTrash = false }
+                        Button(T("Evet, kalıcı olarak boşalt", "Yes, empty permanently")) {
                             cleaner.emptyTrashPermanently()
                             confirmingEmptyTrash = false
                         }
@@ -80,12 +80,12 @@ struct CleanerView: View {
                     }
                 }
             } else {
-                Button("Çöp Sepeti'ni kalıcı olarak boşalt") { confirmingEmptyTrash = true }
+                Button(T("Çöp Sepeti'ni kalıcı olarak boşalt", "Empty Trash permanently")) { confirmingEmptyTrash = true }
                     .foregroundStyle(.red)
             }
 
             if cleaner.isCleaning {
-                HStack { ProgressView().controlSize(.small); Text("İşleniyor…").font(.caption) }
+                HStack { ProgressView().controlSize(.small); Text(T("İşleniyor…", "Working…")).font(.caption) }
             }
             if let m = cleaner.resultMessage {
                 Text(m).font(.caption).foregroundStyle(.green)
@@ -105,14 +105,14 @@ final class CleanerWindow {
 
     func show() {
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: CleanerView()))
-            w.title = "Sistem Temizleyici"
+            let w = NSWindow(contentViewController: NSHostingController(rootView: CleanerView().relocalizing()))
             w.styleMask = [.titled, .closable, .resizable]
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 380, height: 460)
             w.center()
             window = w
         }
+        window?.title = T("Sistem Temizleyici", "System Cleaner")
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }

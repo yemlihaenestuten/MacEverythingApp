@@ -14,21 +14,21 @@ struct BatteryInfo {
     var watts: Double?
 
     var stateText: String {
-        if isCharging { return "Şarj oluyor" }
-        return onAC ? "Şarj bağlı" : "Pil kullanımı"
+        if isCharging { return T("Şarj oluyor", "Charging") }
+        return onAC ? T("Şarj bağlı", "Plugged in") : T("Pil kullanımı", "On battery")
     }
 
     var timeText: String? {
         if let m = minutes {
-            let s = "\(m / 60) sa \(m % 60) dk"
-            return isCharging ? "Dolmasına ~\(s)" : "Kalan süre ~\(s)"
+            let s = T("\(m / 60) sa \(m % 60) dk", "\(m / 60) h \(m % 60) min")
+            return isCharging ? T("Dolmasına ~\(s)", "Full in ~\(s)") : T("Kalan süre ~\(s)", "~\(s) left")
         }
-        return (!onAC && !isCharging) ? "Kalan süre hesaplanıyor…" : nil
+        return (!onAC && !isCharging) ? T("Kalan süre hesaplanıyor…", "Calculating time left…") : nil
     }
 
     var powerText: String? {
         guard let w = watts else { return nil }
-        return "\(onAC ? "Adaptör" : "Tüketim"): \(String(format: "%.1f", w)) W"
+        return "\(onAC ? T("Adaptör", "Adapter") : T("Tüketim", "Draw")): \(String(format: "%.1f", w)) W"
     }
 }
 

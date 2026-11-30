@@ -3,6 +3,9 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
+!/THIRD_PARTY_NOTICES.md
+!/docs/
 !/MacEverythingApp/
 !/MacEverythingApp.xcodeproj/
 !/MacEverythingApp-Info.plist

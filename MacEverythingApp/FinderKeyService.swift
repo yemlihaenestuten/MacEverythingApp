@@ -31,7 +31,9 @@ final class FinderKeyService: ObservableObject {
             sync()
         }
     }
-    @Published private(set) var status = "Kapalı"
+    @Published private(set) var status = T("Kapalı", "Off")
+    /// Açık ve sorunsuz çalışıyor mu (durum metni dile göre değiştiği için ayrı tutulur).
+    @Published private(set) var isRunning = false
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
@@ -66,11 +68,13 @@ final class FinderKeyService: ObservableObject {
         }
         let running = tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false
         let s: String
-        if !isEnabled { s = "Kapalı" }
-        else if !trusted { s = "Erişilebilirlik izni bekleniyor" }
-        else if running { s = "Etkin" }
-        else { s = "Başlatılamadı (Giriş İzleme izni gerekebilir)" }
+        if !isEnabled { s = T("Kapalı", "Off") }
+        else if !trusted { s = T("Erişilebilirlik izni bekleniyor", "Waiting for Accessibility permission") }
+        else if running { s = T("Etkin", "Active") }
+        else { s = T("Başlatılamadı (Giriş İzleme izni gerekebilir)", "Could not start (Input Monitoring permission may be needed)") }
         if status != s { status = s }
+        let ok = isEnabled && trusted && running
+        if isRunning != ok { isRunning = ok }
     }
 
     private func createTap() {

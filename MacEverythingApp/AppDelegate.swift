@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environmentObject(TemperatureService.shared)
                 .environmentObject(DiskService.shared)
                 .environmentObject(NetworkService.shared)
+                .relocalizing()
         )
         // Menü içeriği kadar yer kaplasın ("Özel" alanı açılınca kendiliğinden büyür).
         menu.sizingOptions = [.preferredContentSize]
@@ -51,22 +52,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if UserDefaults.standard.bool(forKey: "menubar.batteryTime"), let info {
                     // Şarj olurken kalan süre yerine dolmasına kalan süre.
                     if let mins = info.minutes {
-                        l2 += String(format: info.isCharging ? "  Dolma %d:%02d" : "  Pil %d:%02d", mins / 60, mins % 60)
+                        l2 += String(format: info.isCharging ? T("  Dolma %d:%02d", "  Full %d:%02d") : T("  Pil %d:%02d", "  Batt %d:%02d"), mins / 60, mins % 60)
                     } else if info.onAC && !info.isCharging {
-                        l2 += "  Pil dolu"
+                        l2 += T("  Pil dolu", "  Batt full")
                     } else {
                         // macOS süreyi hesaplarken (fişe takınca/çekince ilk dakika) yer tutucu göster.
-                        l2 += info.isCharging ? "  Dolma --:--" : "  Pil --:--"
+                        l2 += info.isCharging ? T("  Dolma --:--", "  Full --:--") : T("  Pil --:--", "  Batt --:--")
                     }
                 }
 
                 var lines = [l1, l2]
                 let freeGB = DiskService.shared.totalGB - DiskService.shared.usedGB
                 if let secs = ScreenTimeService.shared.elapsedSeconds {
-                    lines.append("Açık \(ScreenTimeService.format(secs))  Boş \(Int(freeGB))GB")
+                    lines.append(T("Açık \(ScreenTimeService.format(secs))  Boş \(Int(freeGB))GB", "On \(ScreenTimeService.format(secs))  Free \(Int(freeGB))GB"))
                 } else if let info {
                     // Fişteyken "şarjdan çekileli ekran açık" süresi yok; yerine şarj yüzdesi.
-                    lines.append("Şarj %\(info.percent)  Boş \(Int(freeGB))GB")
+                    lines.append(T("Şarj %\(info.percent)  Boş \(Int(freeGB))GB", "Charge \(info.percent)%  Free \(Int(freeGB))GB"))
                 }
                 // Değerler değişmediyse görüntüyü yeniden üretme.
                 guard let self, lines != self.shownLines else { return }

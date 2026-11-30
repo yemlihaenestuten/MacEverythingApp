@@ -242,7 +242,7 @@ final class AppGainEngine {
         guard createTapAndAggregate(processObjectIDs: processObjectIDs,
                                     outputDeviceUID: outputDeviceUID,
                                     muteBehavior: .unmuted) else {
-            state = .failed("Ses yakalayıcı oluşturulamadı")
+            state = .failed(T("Ses yakalayıcı oluşturulamadı", "Could not create the audio tap"))
             onStateChange?(state)
             return
         }
@@ -257,7 +257,7 @@ final class AppGainEngine {
             } else if elapsed >= 3.0 {
                 timer.invalidate()
                 self.teardownAudioObjects()
-                self.state = .failed("Ses algılanamadı. Sistem Ayarları > Gizlilik ve Güvenlik > Sistem Sesi Kaydı bölümünü kontrol edin.")
+                self.state = .failed(T("Ses algılanamadı. Sistem Ayarları > Gizlilik ve Güvenlik > Sistem Sesi Kaydı bölümünü kontrol edin.", "No audio detected. Check System Settings > Privacy & Security > System Audio Recording."))
                 self.onStateChange?(self.state)
             }
         }
@@ -271,7 +271,7 @@ final class AppGainEngine {
         guard createTapAndAggregate(processObjectIDs: processObjectIDs,
                                     outputDeviceUID: outputDeviceUID,
                                     muteBehavior: .mutedWhenTapped) else {
-            state = .failed("Canlıya geçilemedi")
+            state = .failed(T("Canlıya geçilemedi", "Could not go live"))
             onStateChange?(state)
             return
         }
@@ -449,7 +449,7 @@ final class AudioMixerService: ObservableObject {
 
     func refresh() {
         guard #available(macOS 14.4, *) else {
-            errorMessage = "Uygulama başına ses kontrolü macOS 14.4 ve üzerini gerektirir"
+            errorMessage = T("Uygulama başına ses kontrolü macOS 14.4 ve üzerini gerektirir", "Per-app volume requires macOS 14.4 or later")
             return
         }
         let me = ProcessInfo.processInfo.processIdentifier
@@ -546,7 +546,7 @@ final class AudioMixerService: ObservableObject {
             DispatchQueue.main.async {
                 switch state {
                 case .idle, .live: self?.statusText[key] = nil
-                case .probing: self?.statusText[key] = "Bağlanıyor…"
+                case .probing: self?.statusText[key] = T("Bağlanıyor…", "Connecting…")
                 case .failed(let msg): self?.statusText[key] = msg
                 }
             }

@@ -4,9 +4,9 @@
 <dict>
 	<!-- Uygulama başına ses: macOS bu açıklama olmadan Sistem Sesi Kaydı iznini sormuyor ve uygulamayı listeye eklemiyor. -->
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Seçtiğiniz uygulamaların sesini ayrı ayrı açıp kısabilmek için uygulamaların sesine erişim gerekiyor. Ses kaydedilmez.</string>
+	<string>Seçtiğiniz uygulamaların sesini ayrı ayrı açıp kısabilmek için gerekiyor; ses kaydedilmez. · Needed to change the volume of individual apps; nothing is recorded.</string>
 	<!-- Fan yardımcısını kurarken yönetici parolası penceresi (osascript) için. -->
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Fan yardımcısını kurmak için bir kez yönetici parolası penceresi açılır.</string>
+	<string>Fan yardımcısını kurmak için bir kez yönetici parolası sorulur. · Asks once for an administrator password to install the fan helper.</string>
 </dict>
 </plist>

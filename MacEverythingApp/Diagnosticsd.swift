@@ -9,10 +9,10 @@ enum SandboxCheck {
 
 enum Diagnostics {
     static func header() -> String {
-        var s = "App Sandbox: \(SandboxCheck.isSandboxed ? "AÇIK (kapatılmalı)" : "kapalı")\n"
-        s += "Erişilebilirlik izni: \(AXIsProcessTrusted())\n"
-        s += "Uygulama yolu: \(Bundle.main.bundlePath)\n"
-        s += "Ana dizin: \(NSHomeDirectory())\n"
+        var s = "App Sandbox: \(SandboxCheck.isSandboxed ? "ON (must be off)" : "off")\n"
+        s += "Accessibility: \(AXIsProcessTrusted())\n"
+        s += "App path: \(Bundle.main.bundlePath)\n"
+        s += "Home: \(NSHomeDirectory())\n"
         return s
     }
 }

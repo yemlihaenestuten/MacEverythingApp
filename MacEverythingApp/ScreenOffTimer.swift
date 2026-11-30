@@ -36,7 +36,7 @@ final class ScreenOffTimer: ObservableObject {
         do {
             try p.run()
         } catch {
-            message = "Ekran kapatılamadı: \(error.localizedDescription)"
+            message = T("Ekran kapatılamadı: \(error.localizedDescription)", "Could not turn off the display: \(error.localizedDescription)")
         }
     }
 }

@@ -87,7 +87,7 @@ final class WindowShortcuts: ObservableObject {
     static let shared = WindowShortcuts()
     @Published private(set) var map: [String: Shortcut] = [:]
     @Published private(set) var status: [String: String] = [:]
-    @Published private(set) var lastEvent = "Henüz tetiklenmedi"
+    @Published private(set) var lastEvent = T("Henüz tetiklenmedi", "Not triggered yet")
     private let storeKey = "macEverythingApp.windowShortcuts"
 
     private init() {
@@ -108,7 +108,7 @@ final class WindowShortcuts: ObservableObject {
     func log(_ layout: WindowLayout, _ result: String, test: Bool = false) {
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
-        lastEvent = "\(f.string(from: Date())) \(test ? "Dene" : "Kısayol"): \(layout.shortTitle) → \(result)"
+        lastEvent = "\(f.string(from: Date())) \(test ? T("Dene", "Test") : T("Kısayol", "Shortcut")): \(layout.shortTitle) → \(result)"
     }
 
     func note(_ text: String) { lastEvent = text }
@@ -129,11 +129,13 @@ final class WindowShortcuts: ObservableObject {
         UInt32((WindowLayout.allCases.firstIndex(of: l) ?? 0) + 1)
     }
 
+    static var registeredText: String { T("Kayıtlı", "Registered") }
+
     private func describe(_ s: OSStatus) -> String {
         switch s {
-        case noErr: return "Kayıtlı"
-        case -9878: return "Bu kombinasyonu başka bir uygulama veya macOS kullanıyor"
-        default: return "Kaydedilemedi (kod \(s))"
+        case noErr: return Self.registeredText
+        case -9878: return T("Bu kombinasyonu başka bir uygulama veya macOS kullanıyor", "Another app or macOS already uses this combination")
+        default: return T("Kaydedilemedi (kod \(s))", "Could not register (code \(s))")
         }
     }
 
@@ -162,10 +164,10 @@ struct ShortcutRecorder: View {
         VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 6) {
                 Button(action: toggle) {
-                    Text(recording ? "Tuşlara basın…" : (store.map[layout.rawValue]?.display ?? "Kısayol ata"))
+                    Text(recording ? T("Tuşlara basın…", "Press keys…") : (store.map[layout.rawValue]?.display ?? T("Kısayol ata", "Set shortcut")))
                         .frame(minWidth: 110)
                 }
-                Button("Dene") {
+                Button(T("Dene", "Test")) {
                     store.log(layout, WindowManager.apply(layout), test: true)
                 }
                 if store.map[layout.rawValue] != nil, !recording {
@@ -175,7 +177,7 @@ struct ShortcutRecorder: View {
                     .buttonStyle(.plain)
                 }
             }
-            if let s = store.status[layout.rawValue], s != "Kayıtlı" {
+            if let s = store.status[layout.rawValue], s != WindowShortcuts.registeredText {
                 Text(s).font(.caption2).foregroundStyle(.red)
             }
         }
@@ -193,7 +195,7 @@ struct ShortcutRecorder: View {
             let needed = UInt32(cmdKey | controlKey)
             guard mods & needed != 0 else {
                 NSSound.beep()
-                store.note("Kombinasyon Cmd veya Ctrl içermeli")
+                store.note(T("Kombinasyon Cmd veya Ctrl içermeli", "The combination must include Cmd or Ctrl"))
                 return nil
             }
             let s = Shortcut(keyCode: UInt32(e.keyCode), modifiers: mods, label: Shortcut.keyName(for: e))

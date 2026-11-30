@@ -89,6 +89,7 @@ final class ShelfController {
 
         let host = NSHostingView(
             rootView: NotchShelfView()
+                .relocalizing()
                 .environmentObject(ShelfModel.shared)
                 .environmentObject(BatteryService.shared)
                 .environmentObject(ClipboardService.shared)
@@ -336,15 +337,15 @@ private struct NotchContent: View {
             if let b = battery.info {
                 HStack(spacing: 6) {
                     Image(systemName: b.isCharging ? "bolt.fill" : batterySymbol(b.percent))
-                    Text("%\(b.percent)").font(.title3.bold())
+                    Text(T("%\(b.percent)", "\(b.percent)%")).font(.title3.bold())
                 }
                 Text(b.stateText)
                 if let t = b.timeText { Text(t) }
                 if let p = b.powerText { Text(p) }
-                if let h = b.healthPercent { Text("Sağlık: %\(h)") }
+                if let h = b.healthPercent { Text(T("Sağlık: %\(h)", "Health: \(h)%")) }
                 if let t = tempText(b) { Text(t) }
             } else {
-                Text("Batarya yok")
+                Text(T("Batarya yok", "No battery"))
             }
         }
         .font(.caption2)
@@ -362,9 +363,9 @@ private struct NotchContent: View {
 
     private func tempText(_ b: BatteryInfo) -> String? {
         var parts: [String] = []
-        if let t = b.tempC { parts.append("Pil \(Int(t.rounded()))°") }
+        if let t = b.tempC { parts.append(T("Pil", "Battery") + " \(Int(t.rounded()))°") }
         if let c = temps.temp { parts.append("\(Int(c.rounded()))°") }
-        return parts.isEmpty ? nil : "Sıcaklık: " + parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : T("Sıcaklık: ", "Temperature: ") + parts.joined(separator: " · ")
     }
 
     // MARK: - Pano geçmişi
@@ -372,12 +373,12 @@ private struct NotchContent: View {
     private var clipCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Pano geçmişi").font(.caption.bold())
+                Text(T("Pano geçmişi", "Clipboard history")).font(.caption.bold())
                 Spacer()
-                if !clip.items.isEmpty { headerButton("Temizle") { clip.clear() } }
+                if !clip.items.isEmpty { headerButton(T("Temizle", "Clear")) { clip.clear() } }
             }
             if clip.items.isEmpty {
-                Text("Henüz bir şey kopyalanmadı")
+                Text(T("Henüz bir şey kopyalanmadı", "Nothing copied yet"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 78, alignment: .center)
@@ -393,15 +394,15 @@ private struct NotchContent: View {
     private var shelfStrip: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Raf").font(.caption.bold())
+                Text(T("Raf", "Shelf")).font(.caption.bold())
                 if !shelf.items.isEmpty {
-                    Text("\(shelf.items.count) dosya").font(.caption2).foregroundStyle(.secondary)
+                    Text(T("\(shelf.items.count) dosya", "\(shelf.items.count) files")).font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if !shelf.items.isEmpty { headerButton("Temizle") { shelf.clear() } }
+                if !shelf.items.isEmpty { headerButton(T("Temizle", "Clear")) { shelf.clear() } }
             }
             if shelf.items.isEmpty {
-                Text("Dosyaları çentiğe sürükleyip bırakın")
+                Text(T("Dosyaları çentiğe sürükleyip bırakın", "Drag files onto the notch"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 46)
@@ -423,17 +424,17 @@ private struct NotchContent: View {
 
     private var toggles: some View {
         HStack(spacing: 8) {
-            quickToggle("cup.and.saucer.fill", "Uyanık", awake.isActive) {
+            quickToggle("cup.and.saucer.fill", T("Uyanık", "Awake"), awake.isActive) {
                 if awake.isActive { awake.stop() } else { awake.start(duration: nil) }
             }
             quickToggle("wind", "Fan", isFanForced) {
                 fan.apply(isFanForced ? .auto : .full)
             }
-            quickToggle("speaker.wave.2.fill", "Ses", false) {
+            quickToggle("speaker.wave.2.fill", T("Ses", "Sound"), false) {
                 ShelfController.shared.collapse()
                 SoundMixerController.shared.toggle()
             }
-            quickToggle("sparkles", "Temizleyici", false) {
+            quickToggle("sparkles", T("Temizleyici", "Cleaner"), false) {
                 ShelfController.shared.collapse()
                 CleanerWindow.shared.show()
             }
@@ -547,7 +548,7 @@ struct ClipCardView: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
         }
         .buttonStyle(.plain)
-        .help("Panoya kopyala")
+        .help(T("Panoya kopyala", "Copy to clipboard"))
     }
 
     @ViewBuilder private var preview: some View {
@@ -573,12 +574,12 @@ struct ClipCardView: View {
 
     private var caption: String {
         switch item.kind {
-        case .image: return "Görsel"
+        case .image: return T("Görsel", "Image")
         case .file:
             let first = item.text.split(separator: "\n").first.map(String.init)
-            return first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Dosya"
-        case .link: return "Bağlantı"
-        case .text: return "Metin"
+            return first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? T("Dosya", "File")
+        case .link: return T("Bağlantı", "Link")
+        case .text: return T("Metin", "Text")
         }
     }
 }
@@ -618,12 +619,12 @@ struct ShelfItemView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(2)
-                .help("Raftan kaldır (dosya silinmez)")
+                .help(T("Raftan kaldır (dosya silinmez)", "Remove from shelf (the file is not deleted)"))
             }
         }
         .onHover { hovering = $0 }
-        .help("\(url.lastPathComponent) — tıkla: Finder'da göster, sürükle: taşı veya kopyala")
-        .contextMenu { Button("Raftan kaldır") { shelf.remove(url) } }
+        .help(url.lastPathComponent + T(" — tıkla: Finder'da göster, sürükle: taşı veya kopyala", " — click: show in Finder, drag: move or copy"))
+        .contextMenu { Button(T("Raftan kaldır", "Remove from shelf")) { shelf.remove(url) } }
     }
 }
 

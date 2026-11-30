@@ -17,19 +17,19 @@ enum AppPermission: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .accessibility: return "Erişilebilirlik"
-        case .inputMonitoring: return "Giriş İzleme"
-        case .systemAudio: return "Sistem Sesi Kaydı"
-        case .fullDisk: return "Tam Disk Erişimi"
+        case .accessibility: return T("Erişilebilirlik", "Accessibility")
+        case .inputMonitoring: return T("Giriş İzleme", "Input Monitoring")
+        case .systemAudio: return T("Sistem Sesi Kaydı", "System Audio Recording")
+        case .fullDisk: return T("Tam Disk Erişimi", "Full Disk Access")
         }
     }
 
     var purpose: String {
         switch self {
-        case .accessibility: return "Pencere yerleştirme, Finder kısayolları ve temizlik modu klavye kilidi."
-        case .inputMonitoring: return "Finder kısayolları (Return, F2, Backspace, Ctrl+C/V/X/Z) ve temizlik modu."
-        case .systemAudio: return "Uygulama başına ses (bir uygulamayı susturma, sesini kısma). Ses kaydedilmez."
-        case .fullDisk: return "Temizleyicinin Çöp Sepeti'ni ve korunan önbellek klasörlerini temizleyebilmesi."
+        case .accessibility: return T("Pencere yerleştirme, Finder kısayolları ve temizlik modu klavye kilidi.", "Window layouts, Finder shortcuts and the cleaning-mode keyboard lock.")
+        case .inputMonitoring: return T("Finder kısayolları (Return, F2, Backspace, Ctrl+C/V/X/Z) ve temizlik modu.", "Finder shortcuts (Return, F2, Backspace, Ctrl+C/V/X/Z) and cleaning mode.")
+        case .systemAudio: return T("Uygulama başına ses (bir uygulamayı susturma, sesini kısma). Ses kaydedilmez.", "Per-app volume (mute or lower an app). Nothing is recorded.")
+        case .fullDisk: return T("Temizleyicinin Çöp Sepeti'ni ve korunan önbellek klasörlerini temizleyebilmesi.", "Lets the cleaner empty the Trash and clean protected cache folders.")
         }
     }
 
@@ -142,7 +142,7 @@ enum AppLocation {
             try fm.moveItem(at: tmp, to: dest)
         } catch {
             try? fm.removeItem(at: tmp)
-            return "Kurulamadı: \(error.localizedDescription)"
+            return T("Kurulamadı: \(error.localizedDescription)", "Could not install: \(error.localizedDescription)")
         }
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.createsNewApplicationInstance = true
@@ -168,11 +168,11 @@ final class LoginItem: ObservableObject {
 
     var statusText: String {
         switch status {
-        case .enabled: return "Açık: Mac açılınca uygulama kendiliğinden başlar"
-        case .requiresApproval: return "Onay bekliyor: Oturum Açma Öğeleri'nde anahtarı açın"
-        case .notRegistered: return "Kapalı"
-        case .notFound: return "Bulunamadı: uygulamayı /Applications'a taşıyıp yeniden açın"
-        @unknown default: return "Bilinmiyor"
+        case .enabled: return T("Açık: Mac açılınca uygulama kendiliğinden başlar", "On: the app starts automatically when you log in")
+        case .requiresApproval: return T("Onay bekliyor: Oturum Açma Öğeleri'nde anahtarı açın", "Needs approval: turn it on in Login Items")
+        case .notRegistered: return T("Kapalı", "Off")
+        case .notFound: return T("Bulunamadı: uygulamayı /Applications'a taşıyıp yeniden açın", "Not found: move the app to /Applications and open it again")
+        @unknown default: return T("Bilinmiyor", "Unknown")
         }
     }
 

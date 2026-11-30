@@ -17,14 +17,14 @@ final class OnboardingWindow {
 
     func show() {
         if window == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView()))
-            w.title = "MacEverythingApp İzinleri"
+            let w = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView().relocalizing()))
             w.styleMask = [.titled, .closable, .resizable]
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 520, height: 560)
             w.center()
             window = w
         }
+        window?.title = T("MacEverythingApp İzinleri", "MacEverythingApp Permissions")
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
@@ -53,22 +53,22 @@ struct OnboardingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("İzinler")
+                Text(T("İzinler", "Permissions"))
                     .font(.title2.bold())
-                Text("Hepsi isteğe bağlı; vermediğiniz iznin özelliği çalışmaz, gerisi çalışır.")
+                Text(T("Hepsi isteğe bağlı; vermediğiniz iznin özelliği çalışmaz, gerisi çalışır.", "All optional: a feature whose permission you skip won't work, everything else will."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
                 if AppLocation.needsInstall {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label(AppLocation.launchedByXcode ? "Uygulama Xcode'dan çalışıyor" : "Uygulama geçici bir klasörden çalışıyor",
+                        Label(AppLocation.launchedByXcode ? T("Uygulama Xcode'dan çalışıyor", "The app is running from Xcode") : T("Uygulama geçici bir klasörden çalışıyor", "The app is running from a temporary folder"),
                               systemImage: "exclamationmark.triangle.fill")
                             .font(.headline)
                             .foregroundStyle(.orange)
-                        Text("Bu durumda macOS, Giriş İzleme ve Sistem Sesi Kaydı izinlerini uygulama yerine Xcode adına soruyor; uygulama bu listelere hiç eklenmiyor. Otomatik başlatma da kalıcı olmuyor. Uygulamayı Uygulamalar klasörüne kurup oradan açın, sonra izinleri buradan verin.")
+                        Text(T("Bu durumda macOS, Giriş İzleme ve Sistem Sesi Kaydı izinlerini uygulama yerine Xcode adına soruyor; uygulama bu listelere hiç eklenmiyor. Otomatik başlatma da kalıcı olmuyor. Uygulamayı Uygulamalar klasörüne kurup oradan açın, sonra izinleri buradan verin.", "In this case macOS asks for Input Monitoring and System Audio Recording on behalf of Xcode instead of the app, so the app never appears in those lists, and launch at login does not stick. Install the app to the Applications folder, open it from there, then grant permissions here."))
                             .font(.footnote)
                         HStack {
-                            Button("Uygulamalar klasörüne kur ve oradan aç") {
+                            Button(T("Uygulamalar klasörüne kur ve oradan aç", "Install to Applications and open from there")) {
                                 installError = AppLocation.installAndRelaunch()
                             }
                             .buttonStyle(.borderedProminent)
@@ -85,18 +85,18 @@ struct OnboardingView: View {
                         title: perm.title,
                         detail: perm.purpose,
                         statusOK: st == .unknown ? nil : st == .granted,
-                        statusText: st == .granted ? "Verildi" : (st == .denied ? "Verilmedi" : "Elle kontrol edin")
+                        statusText: st == .granted ? T("Verildi", "Granted") : (st == .denied ? T("Verilmedi", "Not granted") : T("Elle kontrol edin", "Check manually"))
                     ) {
                         // Verilmiş izinde yapılacak bir şey yok; satır yalnızca durumu gösterir.
                         if st != .granted {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Button(perm.canSelfRegister ? "İzin ver" : "Ayarları aç ve uygulamayı göster") { perm.request() }
-                                if perm.canSelfRegister { Button("Ayarlar sayfası") { NSWorkspace.shared.open(perm.settingsURL) } }
+                                Button(perm.canSelfRegister ? T("İzin ver", "Grant") : T("Ayarları aç ve uygulamayı göster", "Open Settings and reveal the app")) { perm.request() }
+                                if perm.canSelfRegister { Button(T("Ayarlar sayfası", "Settings page")) { NSWorkspace.shared.open(perm.settingsURL) } }
                             }
                             Text(perm.canSelfRegister
-                                 ? "Uygulama listeye kendini ekler; açılan sayfada yanındaki anahtarı açın."
-                                 : "macOS bu listeye uygulamaların kendini eklemesine izin vermiyor: Finder'da seçili duran MacEverythingApp'i listeye sürükleyip anahtarı açın.")
+                                 ? T("Uygulama listeye kendini ekler; açılan sayfada yanındaki anahtarı açın.", "The app adds itself to the list; turn on its switch on the page that opens.")
+                                 : T("macOS bu listeye uygulamaların kendini eklemesine izin vermiyor: Finder'da seçili duran MacEverythingApp'i listeye sürükleyip anahtarı açın.", "macOS doesn't let apps add themselves to this list: drag MacEverythingApp (selected in Finder) into the list and turn on its switch."))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -105,13 +105,13 @@ struct OnboardingView: View {
                 }
 
                 permissionRow(
-                    title: "Fan kontrolü (isteğe bağlı)",
-                    detail: "Otomatik/Tam güç düğmelerini parolasız kullanmak için bir kerelik kurulum.",
+                    title: T("Fan kontrolü (isteğe bağlı)", "Fan control (optional)"),
+                    detail: T("Otomatik/Tam güç düğmelerini parolasız kullanmak için bir kerelik kurulum.", "One-time setup to switch between Auto and Full speed without a password."),
                     statusOK: fan.helperReady,
-                    statusText: fan.helperReady ? "Kurulu" : "Kurulu değil"
+                    statusText: fan.helperReady ? T("Kurulu", "Installed") : T("Kurulu değil", "Not installed")
                 ) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Button(fan.helperReady ? "Yeniden kur" : "Yardımcıyı kur") { fan.installHelper() }
+                        Button(fan.helperReady ? T("Yeniden kur", "Reinstall") : T("Yardımcıyı kur", "Install helper")) { fan.installHelper() }
                             .disabled(fan.busy)
                         if let m = fan.helperMessage {
                             Text(m).font(.footnote).foregroundStyle(.red)
@@ -120,27 +120,27 @@ struct OnboardingView: View {
                 }
 
                 permissionRow(
-                    title: "Oturum açılınca başlat",
-                    detail: "Mac açıldığında uygulama menü çubuğunda kendiliğinden başlar.",
+                    title: T("Oturum açılınca başlat", "Launch at login"),
+                    detail: T("Mac açıldığında uygulama menü çubuğunda kendiliğinden başlar.", "The app starts in the menu bar when you log in."),
                     statusOK: login.isEnabled,
-                    statusText: login.isEnabled ? "Açık" : "Kapalı"
+                    statusText: login.isEnabled ? T("Açık", "On") : T("Kapalı", "Off")
                 ) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Oturum açılınca başlat", isOn: Binding(get: { login.isEnabled }, set: { login.set($0) }))
+                        Toggle(T("Oturum açılınca başlat", "Launch at login"), isOn: Binding(get: { login.isEnabled }, set: { login.set($0) }))
                         Text(login.statusText).font(.footnote).foregroundStyle(.secondary)
                         if login.needsApproval {
-                            Button("Oturum Açma Öğeleri'ni aç") { login.openSettings() }
+                            Button(T("Oturum Açma Öğeleri'ni aç", "Open Login Items")) { login.openSettings() }
                         }
                     }
                 }
 
-                Text("İzinler uygulamanın konumuna ve imzasına bağlıdır: uygulamayı taşır, yeniden adlandırır ya da yeni bir sürüm kurarsanız macOS izinleri yeniden isteyebilir.")
+                Text(T("İzinler uygulamanın konumuna ve imzasına bağlıdır: uygulamayı taşır, yeniden adlandırır ya da yeni bir sürüm kurarsanız macOS izinleri yeniden isteyebilir.", "Permissions are tied to the app's location and signature: if you move or rename the app, or install a differently signed build, macOS may ask again."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 
                 HStack {
                     Spacer()
-                    Button("Bitti") {
+                    Button(T("Bitti", "Done")) {
                         OnboardingWindow.shared.markCompleted()
                         OnboardingWindow.shared.close()
                     }

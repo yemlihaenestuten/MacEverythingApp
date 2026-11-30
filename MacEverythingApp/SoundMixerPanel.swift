@@ -28,12 +28,11 @@ final class SoundMixerController: NSObject, NSWindowDelegate {
             let newPanel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
                                    styleMask: [.titled, .closable, .resizable, .nonactivatingPanel],
                                    backing: .buffered, defer: false)
-            newPanel.title = "Ses Karıştırıcısı"
             newPanel.isFloatingPanel = true
             newPanel.level = .floating
             newPanel.isReleasedWhenClosed = false
             newPanel.minSize = NSSize(width: 300, height: 400)
-            newPanel.contentViewController = NSHostingController(rootView: SoundMixerView())
+            newPanel.contentViewController = NSHostingController(rootView: SoundMixerView().relocalizing())
             newPanel.delegate = self
             panel = newPanel
             p = newPanel
@@ -49,6 +48,7 @@ final class SoundMixerController: NSObject, NSWindowDelegate {
         } else if let screen = NSScreen.main {
             origin = NSPoint(x: screen.frame.midX - width / 2, y: screen.frame.maxY - height - 40)
         }
+        p.title = T("Ses Karıştırıcısı", "Sound Mixer")
         p.setFrame(NSRect(origin: origin, size: p.frame.size), display: false)
         SystemVolumeService.shared.start()
         AudioMixerService.shared.start()
@@ -73,7 +73,7 @@ struct SoundMixerView: View {
             Button {
                 AudioMixerService.shared.stopAll()
             } label: {
-                Label("Acil Durdur — tüm ses motorlarını kapat", systemImage: "stop.circle.fill")
+                Label(T("Acil Durdur — tüm ses motorlarını kapat", "Emergency stop — turn off all audio engines"), systemImage: "stop.circle.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -81,7 +81,7 @@ struct SoundMixerView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Sistem sesi").font(.subheadline.bold())
+                    Text(T("Sistem sesi", "System volume")).font(.subheadline.bold())
                     Spacer()
                     Button { master.toggleMute() } label: {
                         Image(systemName: master.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
@@ -103,9 +103,9 @@ struct SoundMixerView: View {
             Divider()
 
             if #available(macOS 14.4, *) {
-                Text("Uygulamalar").font(.subheadline).foregroundStyle(.secondary)
+                Text(T("Uygulamalar", "Apps")).font(.subheadline).foregroundStyle(.secondary)
                 if mixer.apps.isEmpty {
-                    Text("Henüz ses çalan bir uygulama algılanmadı")
+                    Text(T("Henüz ses çalan bir uygulama algılanmadı", "No app playing audio yet"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -124,7 +124,7 @@ struct SoundMixerView: View {
                                         }
                                         Text(app.name).font(.caption.bold()).lineLimit(1)
                                         if idle {
-                                            Text("çalmıyor").font(.caption2).foregroundStyle(.secondary)
+                                            Text(T("çalmıyor", "not playing")).font(.caption2).foregroundStyle(.secondary)
                                         }
                                         Spacer()
                                         Button { mixer.toggleMute(app) } label: {
@@ -152,11 +152,11 @@ struct SoundMixerView: View {
                         }
                     }
                 }
-                Text("Kaydırıcıyı ilk hareket ettirdiğinizde yarım saniye kadar kısa bir kesinti olabilir. Uzun süre sessiz kalırsa Acil Durdur'a basın.")
+                Text(T("Kaydırıcıyı ilk hareket ettirdiğinizde yarım saniye kadar kısa bir kesinti olabilir. Uzun süre sessiz kalırsa Acil Durdur'a basın.", "The first time you move a slider there may be a short gap of about half a second. If audio stays silent, press Emergency stop."))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Uygulama başına ses kontrolü için macOS 14.4 ve üzeri gerekiyor.")
+                Text(T("Uygulama başına ses kontrolü için macOS 14.4 ve üzeri gerekiyor.", "Per-app volume requires macOS 14.4 or later."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -71,7 +71,7 @@ final class SMC {
 
     private init() {
         guard MemoryLayout<KeyData>.stride == 80 else {
-            openError = "KeyData boyutu \(MemoryLayout<KeyData>.stride) (80 olmalı)"
+            openError = "KeyData size \(MemoryLayout<KeyData>.stride) (must be 80)"
             return
         }
         var iterator: io_iterator_t = 0
@@ -80,7 +80,7 @@ final class SMC {
         guard r == kIOReturnSuccess else { openError = "IOServiceGetMatchingServices \(hex(r))"; return }
         let device = IOIteratorNext(iterator)
         IOObjectRelease(iterator)
-        guard device != 0 else { openError = "AppleSMC servisi bulunamadı"; return }
+        guard device != 0 else { openError = T("AppleSMC servisi bulunamadı", "AppleSMC service not found"); return }
         let o = IOServiceOpen(device, mach_task_self_, 0, &conn)
         IOObjectRelease(device)
         guard o == kIOReturnSuccess else { openError = "IOServiceOpen \(hex(o))"; return }
@@ -216,11 +216,11 @@ final class SMC {
 
     func forceFansFull() -> Bool {
         #if arch(arm64)
-        guard let n = double("FNum"), n > 0 else { lastError = "Fan bulunamadı"; return false }
+        guard let n = double("FNum"), n > 0 else { lastError = T("Fan bulunamadı", "No fan found"); return false }
         var ok = true
         for i in 0..<Int(n) {
             guard let mx = double("F\(i)Mx"), mx > 0 else {
-                lastError = "F\(i)Mx okunamadı"
+                lastError = "F\(i)Mx " + T("okunamadı", "unreadable")
                 ok = false
                 continue
             }
@@ -229,7 +229,7 @@ final class SMC {
         }
         return ok
         #else
-        lastError = "Fan kontrolü yalnızca Apple Silicon'da destekleniyor"
+        lastError = T("Fan kontrolü yalnızca Apple Silicon'da destekleniyor", "Fan control is only supported on Apple silicon")
         return false
         #endif
     }
@@ -252,10 +252,10 @@ final class SMC {
             _ = writeRetry(f)
         }
         let stillForced = (0..<count).contains { (fanMode($0) ?? 0) == 1 }
-        if stillForced { lastError = "Fan modu hâlâ zorlanmış görünüyor" }
+        if stillForced { lastError = T("Fan modu hâlâ zorlanmış görünüyor", "Fan mode still appears forced") }
         return !stillForced
         #else
-        lastError = "Fan kontrolü yalnızca Apple Silicon'da destekleniyor"
+        lastError = T("Fan kontrolü yalnızca Apple Silicon'da destekleniyor", "Fan control is only supported on Apple silicon")
         return false
         #endif
     }
@@ -263,33 +263,33 @@ final class SMC {
     #if arch(arm64)
     private func unlockFan(_ id: Int) -> Bool {
         let key = modeKey(id)
-        guard var mode = read(key) else { lastError = "\(key) okunamadı"; return false }
+        guard var mode = read(key) else { lastError = "\(key) " + T("okunamadı", "unreadable"); return false }
         mode.bytes[0] = 1
         if write(mode) { return true }
 
         // Doğrudan yazma olmadı; Ftst ile kilidi aç (M1-M4)
         guard var ftst = read("Ftst"), ftst.size > 0 else {
-            lastError = "\(key) yazılamadı ve Ftst anahtarı yok"
+            lastError = T("\(key) yazılamadı ve Ftst anahtarı yok", "\(key) not writable and no Ftst key")
             return false
         }
         if ftst.bytes[0] == 1 { return retryMode(id, attempts: 20) }
         ftst.bytes[0] = 1
-        guard writeRetry(ftst, attempts: 100) else { lastError = "Ftst yazılamadı"; return false }
+        guard writeRetry(ftst, attempts: 100) else { lastError = T("Ftst yazılamadı", "Could not write Ftst"); return false }
         usleep(3_000_000)                                 // thermalmonitord'un kontrolü bırakmasını bekle
         return retryMode(id, attempts: 300)
     }
 
     private func retryMode(_ id: Int, attempts: Int) -> Bool {
         let key = modeKey(id)
-        guard var mode = read(key) else { lastError = "\(key) okunamadı"; return false }
+        guard var mode = read(key) else { lastError = "\(key) " + T("okunamadı", "unreadable"); return false }
         mode.bytes[0] = 1
         let ok = writeRetry(mode, attempts: attempts, delayMicros: 100_000)
-        if !ok { lastError = "\(key)=1 yazılamadı (\(attempts) deneme)" }
+        if !ok { lastError = T("\(key)=1 yazılamadı (\(attempts) deneme)", "Could not write \(key)=1 (\(attempts) attempts)") }
         return ok
     }
 
     private func setTarget(_ id: Int, rpm: Double) -> Bool {
-        guard var t = read("F\(id)Tg") else { lastError = "F\(id)Tg okunamadı"; return false }
+        guard var t = read("F\(id)Tg") else { lastError = "F\(id)Tg " + T("okunamadı", "unreadable"); return false }
         if t.type == "flt " {
             let bytes = withUnsafeBytes(of: Float(rpm)) { Array($0) }
             for i in 0..<4 { t.bytes[i] = bytes[i] }
@@ -304,7 +304,7 @@ final class SMC {
             return false
         }
         let ok = writeRetry(t)
-        if !ok { lastError = "F\(id)Tg yazılamadı" }
+        if !ok { lastError = T("F\(id)Tg yazılamadı", "Could not write F\(id)Tg") }
         return ok
     }
     #endif
@@ -312,25 +312,25 @@ final class SMC {
     // MARK: - Tanı
 
     func diagnostics() -> String {
-        var s = "MacEverythingApp SMC tanı\n"
+        var s = "MacEverythingApp SMC diagnostics\n"
         s += "Model: \(sysctlString("hw.model"))\n"
-        s += "Çip: \(sysctlString("machdep.cpu.brand_string"))\n"
+        s += "Chip: \(sysctlString("machdep.cpu.brand_string"))\n"
         s += "macOS: \(ProcessInfo.processInfo.operatingSystemVersionString)\n"
-        s += "SMC açık: \(isOpen) \(openError ?? "")\n"
+        s += "SMC open: \(isOpen) \(openError ?? "")\n"
         s += "KeyData boyutu: \(MemoryLayout<KeyData>.stride)\n"
         let keys = allKeys()
         let total = double("#KEY").map { String(Int($0)) } ?? "yok"
-        s += "Anahtar sayısı: \(keys.count) (#KEY=\(total))\n"
-        s += "F anahtarları: \(keys.filter { $0.hasPrefix("F") }.joined(separator: " "))\n"
+        s += "Key count: \(keys.count) (#KEY=\(total))\n"
+        s += "F keys: \(keys.filter { $0.hasPrefix("F") }.joined(separator: " "))\n"
         for k in ["FNum", "F0Ac", "F0Mn", "F0Mx", "F0Tg", "F0Md", "F0md", "Ftst"] {
             if let v = read(k) {
                 let d = double(k).map { String($0) } ?? "?"
-                s += "\(k) tip=\(v.type) boyut=\(v.size) değer=\(d)\n"
+                s += "\(k) type=\(v.type) size=\(v.size) value=\(d)\n"
             } else {
                 s += "\(k): yok\n"
             }
         }
-        s += "T anahtarı sayısı: \(keys.filter { $0.hasPrefix("T") }.count)\n"
+        s += "T key count: \(keys.filter { $0.hasPrefix("T") }.count)\n"
         return s
     }
 }

@@ -36,6 +36,7 @@ final class FanService: ObservableObject {
     private var fanCount: Int?
     private var ticks = 0
 
+    private static var cancelledText: String { T("İptal edildi", "Cancelled") }
     private static let helperApp = "/usr/local/libexec/MacEverythingAppFan.app"
     private static let sudoersFile = "/etc/sudoers.d/maceverythingapp-fan"
     private static var helperExe: String {
@@ -57,15 +58,15 @@ final class FanService: ObservableObject {
         ticks += 1
         let smc = SMC.shared
         guard smc.isOpen else {
-            let note = SandboxCheck.isSandboxed ? " · App Sandbox açık" : ""
-            state = .smcError((smc.openError ?? "SMC açılamadı") + note)
+            let note = SandboxCheck.isSandboxed ? T(" · App Sandbox açık", " · App Sandbox is on") : ""
+            state = .smcError((smc.openError ?? T("SMC açılamadı", "Could not open SMC")) + note)
             fans = []
             return
         }
         // Fan sayısı ve alt/üst devir sınırları değişmez: bir kez okunur. Her turda yalnızca anlık devir ve mod.
         if fanCount == nil {
             guard smc.double("#KEY") != nil else {
-                state = .smcError("anahtarlar okunamadı")
+                state = .smcError(T("anahtarlar okunamadı", "could not read keys"))
                 fans = []
                 return
             }
@@ -105,7 +106,7 @@ final class FanService: ObservableObject {
             var result = viaSudo ? FanService.runSudo(cmd) : FanService.runPrivileged(cmd)
 
             // SMC modu komuttan birkaç saniye sonra güncellenebiliyor. Asıl durumu doğrula.
-            if !(result.text == "İptal edildi") {
+            if result.text != Self.cancelledText {
                 let deadline = Date().addingTimeInterval(5)
                 while Date() < deadline {
                     let forced = FanService.anyFanForced()
@@ -143,7 +144,7 @@ final class FanService: ObservableObject {
         guard !busy else { return }
         let user = NSUserName()
         guard user.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil else {
-            helperMessage = "Kullanıcı adı desteklenmiyor"
+            helperMessage = T("Kullanıcı adı desteklenmiyor", "User name not supported")
             return
         }
         busy = true
@@ -198,13 +199,13 @@ final class FanService: ObservableObject {
         let r = run("/usr/bin/sudo", ["-n", helperExe, "--fan-cli", cmd.rawValue])
         if r.status == 0 { return (true, r.text) }
         if r.text.lowercased().contains("password") {
-            return (false, "Yardımcı parola istiyor. Ayarlar'dan yeniden kurun.")
+            return (false, T("Yardımcı parola istiyor. Ayarlar'dan yeniden kurun.", "The helper asks for a password. Reinstall it in Settings."))
         }
-        return (false, r.text.isEmpty ? "Bilinmeyen hata" : r.text)
+        return (false, r.text.isEmpty ? T("Bilinmeyen hata", "Unknown error") : r.text)
     }
 
     private static func runPrivileged(_ cmd: FanCommand) -> (ok: Bool, text: String) {
-        guard let exe = Bundle.main.executablePath else { return (false, "Uygulama yolu bulunamadı") }
+        guard let exe = Bundle.main.executablePath else { return (false, T("Uygulama yolu bulunamadı", "App path not found")) }
         return runAdmin("\"\(exe)\" --fan-cli \(cmd.rawValue) 2>&1")
     }
 
@@ -215,8 +216,8 @@ final class FanService: ObservableObject {
         let script = "do shell script \"\(escaped)\" with administrator privileges"
         let r = run("/usr/bin/osascript", ["-e", script])
         if r.status == 0 { return (true, r.text) }
-        if r.text.contains("-128") { return (false, "İptal edildi") }
-        return (false, r.text.isEmpty ? "Bilinmeyen hata" : r.text)
+        if r.text.contains("-128") { return (false, cancelledText) }
+        return (false, r.text.isEmpty ? T("Bilinmeyen hata", "Unknown error") : r.text)
     }
 
     private static func run(_ path: String, _ args: [String]) -> (status: Int32, text: String) {

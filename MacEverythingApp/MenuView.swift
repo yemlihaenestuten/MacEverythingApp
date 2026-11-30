@@ -78,11 +78,11 @@ struct MenuView: View {
     /// Saat girilen küçük satır ("Özel" seçilince açılır).
     private func hoursField(_ text: Binding<String>, max: Double, start: @escaping (Double) -> Void) -> some View {
         HStack(spacing: 6) {
-            TextField("saat (ör. 1,5)", text: text)
+            TextField(T("saat (ör. 1,5)", "hours (e.g. 1.5)"), text: text)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 110)
                 .onSubmit { if let h = hours(text.wrappedValue, max: max) { start(h) } }
-            Button("Başlat") { if let h = hours(text.wrappedValue, max: max) { start(h) } }
+            Button(T("Başlat", "Start")) { if let h = hours(text.wrappedValue, max: max) { start(h) } }
                 .disabled(hours(text.wrappedValue, max: max) == nil)
         }
     }
@@ -103,13 +103,13 @@ struct MenuView: View {
     @ViewBuilder private var statsSection: some View {
         let gb = 1_073_741_824.0
         HStack(spacing: 12) {
-            meter("CPU %\(Int(mon.cpu.rounded()))", value: mon.cpu, total: 100)
+            meter(T("CPU %\(Int(mon.cpu.rounded()))", "CPU \(Int(mon.cpu.rounded()))%"), value: mon.cpu, total: 100)
             meter(String(format: "RAM %.1f/%.0f GB", mon.ramUsed / gb, mon.ramTotal / gb), value: mon.ramUsed, total: mon.ramTotal)
         }
         HStack(spacing: 12) {
             meter(String(format: "Disk %.0f/%.0f GB", disk.usedGB, disk.totalGB), value: disk.usedGB, total: disk.totalGB)
             if let b = battery.info {
-                meter("Pil %\(b.percent) · \(b.stateText)", value: Double(b.percent), total: 100)
+                meter(T("Pil %\(b.percent)", "Battery \(b.percent)%") + " · \(b.stateText)", value: Double(b.percent), total: 100)
             }
         }
         VStack(alignment: .leading, spacing: 2) {
@@ -118,7 +118,7 @@ struct MenuView: View {
             if let b = battery.info, !b.onAC {
                 TimelineView(.periodic(from: .now, by: 30)) { _ in
                     if let s = ScreenTimeService.shared.elapsedSeconds {
-                        status("Şarjdan çekileli ekran açık: \(ScreenTimeService.format(s))")
+                        status(T("Şarjdan çekileli ekran açık: ", "Screen on since unplugged: ") + ScreenTimeService.format(s))
                     }
                 }
             }
@@ -133,7 +133,7 @@ struct MenuView: View {
 
     private var batteryLine: String? {
         guard let b = battery.info else { return nil }
-        let parts = [b.timeText, b.powerText, b.healthPercent.map { "Sağlık %\($0)" }].compactMap { $0 }
+        let parts = [b.timeText, b.powerText, b.healthPercent.map { T("Sağlık %\($0)", "Health \($0)%") }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -144,21 +144,21 @@ struct MenuView: View {
         case .unknown:
             header("Fan") { status("…") }
         case .noFans:
-            header("Fan") { status("Bu Mac'te fan yok") }
+            header("Fan") { status(T("Bu Mac'te fan yok", "This Mac has no fan")) }
         case .smcError(let e):
-            header("Fan") { Button("Tanı kopyala") { fan.copyDiagnostics() } }
+            header("Fan") { Button(T("Tanı kopyala", "Copy diagnostics")) { fan.copyDiagnostics() } }
             status(e)
         case .fans:
             let forced = fan.fans.contains { $0.forced }
             header("Fan") {
-                status(fan.fans.map { "\(Int($0.rpm))" }.joined(separator: " / ") + " dev/dk")
+                status(fan.fans.map { "\(Int($0.rpm))" }.joined(separator: " / ") + " " + T("dev/dk", "rpm"))
                 if fan.busy { ProgressView().controlSize(.mini) }
-                Picker("Fan modu", selection: Binding(
+                Picker(T("Fan modu", "Fan mode"), selection: Binding(
                     get: { forced ? FanCommand.full : .auto },
                     set: { fan.apply($0) }
                 )) {
-                    Text("Otomatik").tag(FanCommand.auto)
-                    Text("Tam güç").tag(FanCommand.full)
+                    Text(T("Otomatik", "Auto")).tag(FanCommand.auto)
+                    Text(T("Tam güç", "Full speed")).tag(FanCommand.full)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -172,20 +172,20 @@ struct MenuView: View {
     // MARK: - Uyanık tutma
 
     @ViewBuilder private var awakeSection: some View {
-        header("Uyanık tut") {
-            if !awake.isActive { status("Kapalı") }
+        header(T("Uyanık tut", "Keep awake")) {
+            if !awake.isActive { status(T("Kapalı", "Off")) }
             else if let end = awake.endDate { countdown(to: end) }
-            else { status("Süresiz") }
+            else { status(T("Süresiz", "Indefinitely")) }
         }
         HStack(spacing: 5) {
-            Button("30 dk") { awake.start(duration: 1800) }
-            Button("1 sa") { awake.start(duration: 3600) }
-            Button("2 sa") { awake.start(duration: 7200) }
-            Button("Süresiz") { awake.start(duration: nil) }
-            Button("Özel…") { showAwakeCustom.toggle() }
+            Button(T("30 dk", "30 min")) { awake.start(duration: 1800) }
+            Button(T("1 sa", "1 h")) { awake.start(duration: 3600) }
+            Button(T("2 sa", "2 h")) { awake.start(duration: 7200) }
+            Button(T("Süresiz", "Indefinitely")) { awake.start(duration: nil) }
+            Button(T("Özel…", "Custom…")) { showAwakeCustom.toggle() }
             if awake.isActive {
                 Spacer(minLength: 0)
-                Button("Kapat") { awake.stop() }
+                Button(T("Kapat", "Turn off")) { awake.stop() }
             }
         }
         if showAwakeCustom {
@@ -200,11 +200,11 @@ struct MenuView: View {
     // MARK: - Ekranı kapat
 
     @ViewBuilder private var screenOffSection: some View {
-        header("Ekranı kapat") {
+        header(T("Ekranı kapat", "Display off")) {
             if screenOff.isScheduled, let d = screenOff.fireDate { countdown(to: d) }
-            Button("Şimdi") { screenOff.fireNow() }
-            Button("Zamanla…") { showScreenOffCustom.toggle() }
-            if screenOff.isScheduled { Button("Vazgeç") { screenOff.cancel() } }
+            Button(T("Şimdi", "Now")) { screenOff.fireNow() }
+            Button(T("Zamanla…", "Schedule…")) { showScreenOffCustom.toggle() }
+            if screenOff.isScheduled { Button(T("Vazgeç", "Cancel")) { screenOff.cancel() } }
         }
         if showScreenOffCustom {
             hoursField($screenOffHours, max: 24) { h in
@@ -219,7 +219,7 @@ struct MenuView: View {
     // MARK: - Pencere
 
     @ViewBuilder private var windowSection: some View {
-        header("Pencere") { status("öndeki pencereyi yerleştirir") }
+        header(T("Pencere", "Window")) { status(T("öndeki pencereyi yerleştirir", "arranges the front window")) }
         HStack(spacing: 5) {
             ForEach(WindowLayout.allCases) { layout in
                 Button { WindowManager.apply(layout) } label: {
@@ -234,27 +234,27 @@ struct MenuView: View {
     // MARK: - Temizlik modu
 
     @ViewBuilder private var cleaningSection: some View {
-        header("Temizlik modu") {
+        header(T("Temizlik modu", "Cleaning mode")) {
             ForEach([30, 60, 120], id: \.self) { seconds in
-                Button(seconds < 60 ? "\(seconds) sn" : "\(seconds / 60) dk") {
+                Button(seconds < 60 ? T("\(seconds) sn", "\(seconds) s") : T("\(seconds / 60) dk", "\(seconds / 60) min")) {
                     closeMenu()
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { CleaningLock.shared.lock(seconds: seconds) }
                 }
             }
         }
-        .help("Klavyeyi ve trackpad'i silmek için seçilen süre boyunca kilitler")
+        .help(T("Klavyeyi ve trackpad'i silmek için seçilen süre boyunca kilitler", "Locks the keyboard and trackpad for the chosen time so you can wipe them"))
         if let m = cleaning.message { Text(m).font(.caption2).foregroundStyle(.red) }
     }
 
     // MARK: - Finder kısayolları
 
     @ViewBuilder private var finderSection: some View {
-        header("Finder kısayolları") {
+        header(T("Finder kısayolları", "Finder shortcuts")) {
             // Açıkken yalnızca sorun varsa durum yaz ("izin bekleniyor" gibi).
-            if finder.isEnabled && finder.status != "Etkin" {
+            if finder.isEnabled && !finder.isRunning {
                 Text(finder.status).font(.caption2).foregroundStyle(.orange).lineLimit(2)
             }
-            Toggle("Finder kısayolları", isOn: $finder.isEnabled)
+            Toggle(T("Finder kısayolları", "Finder shortcuts"), isOn: $finder.isEnabled)
                 .toggleStyle(.switch)
                 .labelsHidden()
         }
@@ -272,11 +272,11 @@ struct MenuView: View {
     }
 
     @ViewBuilder private var clipboardSection: some View {
-        header("Pano geçmişi") {
-            if !clip.items.isEmpty { Button("Temizle") { clip.clear() } }
+        header(T("Pano geçmişi", "Clipboard history")) {
+            if !clip.items.isEmpty { Button(T("Temizle", "Clear")) { clip.clear() } }
         }
         if clip.items.isEmpty {
-            status("Henüz bir şey kopyalanmadı")
+            status(T("Henüz bir şey kopyalanmadı", "Nothing copied yet"))
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
@@ -298,7 +298,7 @@ struct MenuView: View {
                     Image(nsImage: t).resizable().scaledToFit()
                         .frame(width: 28, height: 20)
                         .clipShape(RoundedRectangle(cornerRadius: 3))
-                    Text("Görsel").foregroundStyle(.secondary)
+                    Text(T("Görsel", "Image")).foregroundStyle(.secondary)
                 } else {
                     Image(systemName: icon(item.kind)).frame(width: 28).foregroundStyle(.secondary)
                     Text(item.kind == .file ? fileNames(item.text) : item.text.replacingOccurrences(of: "\n", with: " "))
@@ -311,7 +311,7 @@ struct MenuView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Panoya kopyala")
+        .help(T("Panoya kopyala", "Copy to clipboard"))
     }
 
     private func fileNames(_ paths: String) -> String {
@@ -324,19 +324,19 @@ struct MenuView: View {
     @ViewBuilder private var footer: some View {
         HStack(spacing: 6) {
             Button { SoundMixerController.shared.toggle(relativeTo: MixerAnchor.window) } label: {
-                Label("Ses", systemImage: "speaker.wave.2")
+                Label(T("Ses", "Sound"), systemImage: "speaker.wave.2")
             }
             Button { closeMenu(); CleanerWindow.shared.show() } label: {
-                Label("Temizleyici", systemImage: "sparkles")
+                Label(T("Temizleyici", "Cleaner"), systemImage: "sparkles")
             }
             Spacer(minLength: 0)
             Button { closeMenu(); SettingsWindow.shared.show() } label: {
-                Label("Ayarlar", systemImage: "gearshape")
+                Label(T("Ayarlar", "Settings"), systemImage: "gearshape")
             }
             Button { NSApp.terminate(nil) } label: {
                 Image(systemName: "power")
             }
-            .help("MacEverythingApp'ten çık")
+            .help(T("MacEverythingApp'ten çık", "Quit MacEverythingApp"))
         }
     }
 }

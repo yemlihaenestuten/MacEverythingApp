@@ -27,13 +27,13 @@ final class CleanerService: ObservableObject {
     private func candidatePaths() -> [(id: String, title: String, path: URL)] {
         let home = FileManager.default.homeDirectoryForCurrentUser
         return [
-            ("caches", "Uygulama önbellekleri", home.appendingPathComponent("Library/Caches")),
-            ("logs", "Günlük dosyaları", home.appendingPathComponent("Library/Logs")),
+            ("caches", T("Uygulama önbellekleri", "App caches"), home.appendingPathComponent("Library/Caches")),
+            ("logs", T("Günlük dosyaları", "Log files"), home.appendingPathComponent("Library/Logs")),
             ("xcode-derived", "Xcode DerivedData", home.appendingPathComponent("Library/Developer/Xcode/DerivedData")),
             ("xcode-ios-support", "Xcode iOS Device Support", home.appendingPathComponent("Library/Developer/Xcode/iOS DeviceSupport")),
             ("xcode-watchos-support", "Xcode watchOS Device Support", home.appendingPathComponent("Library/Developer/Xcode/watchOS DeviceSupport")),
             ("xcode-tvos-support", "Xcode tvOS Device Support", home.appendingPathComponent("Library/Developer/Xcode/tvOS DeviceSupport")),
-            ("simulator-caches", "Simülatör önbellekleri", home.appendingPathComponent("Library/Developer/CoreSimulator/Caches"))
+            ("simulator-caches", T("Simülatör önbellekleri", "Simulator caches"), home.appendingPathComponent("Library/Developer/CoreSimulator/Caches"))
         ]
     }
 
@@ -137,8 +137,8 @@ final class CleanerService: ObservableObject {
             DispatchQueue.main.async {
                 self.isCleaning = false
                 self.resultMessage = failed > 0
-                    ? "\(Self.format(freed)) temizlendi, \(failed) öğe kilitli olduğu için atlandı. Çöp Sepeti'ne taşındı."
-                    : "\(Self.format(freed)) temizlendi. Öğeler Çöp Sepeti'ne taşındı, geri alınabilir."
+                    ? T("\(Self.format(freed)) temizlendi, \(failed) öğe kilitli olduğu için atlandı. Çöp Sepeti'ne taşındı.", "Cleaned \(Self.format(freed)); \(failed) locked items were skipped. Moved to the Trash.")
+                    : T("\(Self.format(freed)) temizlendi. Öğeler Çöp Sepeti'ne taşındı, geri alınabilir.", "Cleaned \(Self.format(freed)). Items were moved to the Trash and can be restored.")
                 self.scan()
             }
         }
@@ -169,8 +169,8 @@ final class CleanerService: ObservableObject {
             DispatchQueue.main.async {
                 self.isCleaning = false
                 self.resultMessage = failed > 0
-                    ? "Çöp Sepeti boşaltıldı (\(Self.format(freed))), \(failed) öğe silinemedi."
-                    : "Çöp Sepeti kalıcı olarak boşaltıldı (\(Self.format(freed)))."
+                    ? T("Çöp Sepeti boşaltıldı (\(Self.format(freed))), \(failed) öğe silinemedi.", "Trash emptied (\(Self.format(freed))); \(failed) items could not be deleted.")
+                    : T("Çöp Sepeti kalıcı olarak boşaltıldı (\(Self.format(freed))).", "Trash permanently emptied (\(Self.format(freed))).")
             }
         }
     }

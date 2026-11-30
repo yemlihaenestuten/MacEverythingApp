@@ -3,13 +3,14 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         TabView {
-            GeneralSettings().tabItem { Label("Genel", systemImage: "gearshape") }
-            NotchSettings().tabItem { Label("Çentik", systemImage: "rectangle.topthird.inset.filled") }
-            WindowSettings().tabItem { Label("Pencere", systemImage: "macwindow") }
+            GeneralSettings().tabItem { Label(T("Genel", "General"), systemImage: "gearshape") }
+            NotchSettings().tabItem { Label(T("Çentik", "Notch"), systemImage: "rectangle.topthird.inset.filled") }
+            WindowSettings().tabItem { Label(T("Pencere", "Window"), systemImage: "macwindow") }
             FinderSettings().tabItem { Label("Finder", systemImage: "folder") }
             FanSettings().tabItem { Label("Fan", systemImage: "fan") }
         }
-        .frame(width: 520, height: 470)
+        .frame(width: 520, height: 520)
+        .relocalizing()
     }
 }
 
@@ -20,23 +21,30 @@ private func note(_ text: String) -> some View {
 struct GeneralSettings: View {
     @ObservedObject private var login = LoginItem.shared
     @AppStorage("menubar.batteryTime") private var menuBarBatteryTime = false
+    @ObservedObject private var lang = Lang.shared
 
     var body: some View {
         Form {
-            Section("Başlangıç") {
-                Toggle("Oturum açılınca başlat", isOn: Binding(get: { login.isEnabled }, set: { login.set($0) }))
+            Section(T("Dil", "Language")) {
+                Picker(T("Uygulama dili", "App language"), selection: $lang.choice) {
+                    ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+                }
+                note(T("Sistem dili Türkçe ise Türkçe, değilse İngilizce kullanılır.", "Turkish if your system language is Turkish, otherwise English."))
+            }
+            Section(T("Başlangıç", "Startup")) {
+                Toggle(T("Oturum açılınca başlat", "Launch at login"), isOn: Binding(get: { login.isEnabled }, set: { login.set($0) }))
                 note(login.statusText)
                 if login.needsApproval {
-                    Button("Oturum Açma Öğeleri'ni aç") { login.openSettings() }
+                    Button(T("Oturum Açma Öğeleri'ni aç", "Open Login Items")) { login.openSettings() }
                 }
             }
-            Section("Menü çubuğu") {
-                Toggle("Pil süresini göster", isOn: $menuBarBatteryTime)
-                note("Pildeyken kalan süre, şarj olurken dolmasına kalan süre görünür.")
+            Section(T("Menü çubuğu", "Menu bar")) {
+                Toggle(T("Pil süresini göster", "Show battery time"), isOn: $menuBarBatteryTime)
+                note(T("Pildeyken kalan süre, şarj olurken dolmasına kalan süre görünür.", "Time left on battery, time to full while charging."))
             }
-            Section("İzinler") {
-                Button("İzinleri göster ve düzenle…") { OnboardingWindow.shared.show() }
-                note("Erişilebilirlik, Giriş İzleme, Sistem Sesi Kaydı ve Tam Disk Erişimi.")
+            Section(T("İzinler", "Permissions")) {
+                Button(T("İzinleri göster ve düzenle…", "Show and edit permissions…")) { OnboardingWindow.shared.show() }
+                note(T("Erişilebilirlik, Giriş İzleme, Sistem Sesi Kaydı ve Tam Disk Erişimi.", "Accessibility, Input Monitoring, System Audio Recording and Full Disk Access."))
             }
         }
         .formStyle(.grouped)
@@ -53,15 +61,15 @@ struct NotchSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Çentik panelini etkinleştir", isOn: $enabled)
+                Toggle(T("Çentik panelini etkinleştir", "Enable the notch panel"), isOn: $enabled)
                 Group {
-                    Toggle("İmleç üzerine gelince aç", isOn: $hover)
-                    Toggle("Esnek yay animasyonu", isOn: $animations)
-                    Toggle("Dokunsal geri bildirim", isOn: $haptics)
+                    Toggle(T("İmleç üzerine gelince aç", "Open on hover"), isOn: $hover)
+                    Toggle(T("Esnek yay animasyonu", "Springy animation"), isOn: $animations)
+                    Toggle(T("Dokunsal geri bildirim", "Haptic feedback"), isOn: $haptics)
                 }
                 .disabled(!enabled)
             } footer: {
-                note("Panel, çentiğe tıklayınca veya üzerine dosya sürükleyince de açılır.")
+                note(T("Panel, çentiğe tıklayınca veya üzerine dosya sürükleyince de açılır.", "The panel also opens when you click the notch or drag a file onto it."))
             }
         }
         .formStyle(.grouped)
@@ -83,8 +91,8 @@ struct WindowSettings: View {
                 }
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    note("Son tetiklenme: \(shortcuts.lastEvent)")
-                    note("Cmd veya Ctrl içeren bir kombinasyon seçin. Ctrl+Opt+ok tuşları çakışmaz; Ctrl+ok macOS'un kendi kısayollarıyla çakışır.")
+                    note(T("Son tetiklenme: ", "Last triggered: ") + shortcuts.lastEvent)
+                    note(T("Cmd veya Ctrl içeren bir kombinasyon seçin. Ctrl+Opt+ok tuşları çakışmaz; Ctrl+ok macOS'un kendi kısayollarıyla çakışır.", "Choose a combination with Cmd or Ctrl. Ctrl+Opt+arrow keys are free; Ctrl+arrow clashes with macOS's own shortcuts."))
                 }
             }
         }
@@ -105,17 +113,17 @@ struct FinderSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Finder kısayollarını etkinleştir", isOn: $finder.isEnabled)
-                note("Durum: \(finder.status)")
+                Toggle(T("Finder kısayollarını etkinleştir", "Enable Finder shortcuts"), isOn: $finder.isEnabled)
+                note(T("Durum: ", "Status: ") + finder.status)
             }
-            Section("Kısayollar") {
-                Toggle("Return dosyayı veya klasörü açsın", isOn: $returnOpens)
-                Toggle("F2 yeniden adlandırsın", isOn: $f2Rename)
-                Toggle("Control+C kopyalasın", isOn: $ctrlC)
-                Toggle("Control+V yapıştırsın", isOn: $ctrlV)
-                Toggle("Control+X kessin", isOn: $ctrlX)
-                Toggle("Control+Z geri alsın", isOn: $ctrlZ)
-                Toggle("Backspace seçimi Çöp Sepeti'ne taşısın", isOn: $backspace)
+            Section(T("Kısayollar", "Shortcuts")) {
+                Toggle(T("Return dosyayı veya klasörü açsın", "Return opens the file or folder"), isOn: $returnOpens)
+                Toggle(T("F2 yeniden adlandırsın", "F2 renames"), isOn: $f2Rename)
+                Toggle(T("Control+C kopyalasın", "Control+C copies"), isOn: $ctrlC)
+                Toggle(T("Control+V yapıştırsın", "Control+V pastes"), isOn: $ctrlV)
+                Toggle(T("Control+X kessin", "Control+X cuts"), isOn: $ctrlX)
+                Toggle(T("Control+Z geri alsın", "Control+Z undoes"), isOn: $ctrlZ)
+                Toggle(T("Backspace seçimi Çöp Sepeti'ne taşısın", "Backspace moves the selection to the Trash"), isOn: $backspace)
             }
             .disabled(!finder.isEnabled)
         }
@@ -129,16 +137,16 @@ struct FanSettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Parolasız fan kontrolü", value: fan.helperReady ? "Kurulu" : "Kurulu değil")
+                LabeledContent(T("Parolasız fan kontrolü", "Password-free fan control"), value: fan.helperReady ? T("Kurulu", "Installed") : T("Kurulu değil", "Not installed"))
                 HStack {
-                    Button(fan.helperReady ? "Yeniden kur" : "Yardımcıyı kur (bir kez parola)") { fan.installHelper() }
-                    if fan.helperReady { Button("Kaldır") { fan.removeHelper() } }
+                    Button(fan.helperReady ? T("Yeniden kur", "Reinstall") : T("Yardımcıyı kur (bir kez parola)", "Install helper (password once)")) { fan.installHelper() }
+                    if fan.helperReady { Button(T("Kaldır", "Remove")) { fan.removeHelper() } }
                     if fan.busy { ProgressView().controlSize(.small) }
                 }
                 .disabled(fan.busy)
                 if let m = fan.helperMessage { Text(m).font(.footnote).foregroundStyle(.red) }
             } footer: {
-                note("Yardımcı kurulmazsa fan modunu her değiştirdiğinizde yönetici parolası sorulur. Kurulum, uygulamanın bir kopyasını /usr/local/libexec altına koyar ve yalnızca fan Otomatik ve Tam güç komutları için parolasız izin tanımlar. Uygulamayı güncelleyince yeniden kurun.")
+                note(T("Yardımcı kurulmazsa fan modunu her değiştirdiğinizde yönetici parolası sorulur. Kurulum, uygulamanın bir kopyasını /usr/local/libexec altına koyar ve yalnızca fan Otomatik ve Tam güç komutları için parolasız izin tanımlar. Uygulamayı güncelleyince yeniden kurun.", "Without the helper, macOS asks for an administrator password each time you change the fan mode. Setup puts a copy of the app in /usr/local/libexec and allows only the fan Auto and Full speed commands without a password. Reinstall it after updating the app."))
             }
         }
         .formStyle(.grouped)
@@ -152,12 +160,12 @@ final class SettingsWindow {
     func show() {
         if window == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
-            w.title = "MacEverythingApp Ayarları"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
             w.center()
             window = w
         }
+        window?.title = T("MacEverythingApp Ayarları", "MacEverythingApp Settings")
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }

@@ -25,13 +25,13 @@ enum WindowLayout: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .leftHalf: return "Sola yaslı yarım ekran"
-        case .rightHalf: return "Sağa yaslı yarım ekran"
-        case .topHalf: return "Üst yarım"
-        case .bottomHalf: return "Alt yarım"
-        case .maximize: return "Ekranı kapla"
-        case .fullScreen: return "Tam ekran (macOS)"
-        case .center: return "Ortala"
+        case .leftHalf: return T("Sola yaslı yarım ekran", "Left half")
+        case .rightHalf: return T("Sağa yaslı yarım ekran", "Right half")
+        case .topHalf: return T("Üst yarım", "Top half")
+        case .bottomHalf: return T("Alt yarım", "Bottom half")
+        case .maximize: return T("Ekranı kapla", "Fill screen")
+        case .fullScreen: return T("Tam ekran (macOS)", "Full screen (macOS)")
+        case .center: return T("Ortala", "Center")
         }
     }
 
@@ -50,13 +50,13 @@ enum WindowLayout: String, CaseIterable, Identifiable {
 
     var shortTitle: String {
         switch self {
-        case .leftHalf: return "Sol"
-        case .rightHalf: return "Sağ"
-        case .topHalf: return "Üst"
-        case .bottomHalf: return "Alt"
-        case .maximize: return "Kapla"
-        case .fullScreen: return "Tam ekran"
-        case .center: return "Orta"
+        case .leftHalf: return T("Sol", "Left")
+        case .rightHalf: return T("Sağ", "Right")
+        case .topHalf: return T("Üst", "Top")
+        case .bottomHalf: return T("Alt", "Bottom")
+        case .maximize: return T("Kapla", "Fill")
+        case .fullScreen: return T("Tam ekran", "Full screen")
+        case .center: return T("Orta", "Center")
         }
     }
 }
@@ -78,9 +78,9 @@ enum WindowManager {
     static func apply(_ layout: WindowLayout) -> String {
         guard AXIsProcessTrusted() else {
             ensureAccess()
-            return "Erişilebilirlik izni yok"
+            return T("Erişilebilirlik izni yok", "No Accessibility permission")
         }
-        guard let app = targetApp() else { return "Hedef uygulama bulunamadı" }
+        guard let app = targetApp() else { return T("Hedef uygulama bulunamadı", "No target app found") }
         let name = app.localizedName ?? "?"
         let axApp = AXUIElementCreateApplication(app.processIdentifier)
 
@@ -102,11 +102,11 @@ enum WindowManager {
         guard let ref = winRef else {
             var msg: String
             if lastErr == .success || lastErr == .noValue {
-                msg = "\(name): açık pencere yok"
+                msg = T("\(name): açık pencere yok", "\(name): no open window")
             } else {
-                msg = "\(name): pencere alınamadı (AX hata \(lastErr.rawValue))"
+                msg = T("\(name): pencere alınamadı (AX hata \(lastErr.rawValue))", "\(name): could not get the window (AX error \(lastErr.rawValue))")
             }
-            if SandboxCheck.isSandboxed { msg += " · App Sandbox açık" }
+            if SandboxCheck.isSandboxed { msg += T(" · App Sandbox açık", " · App Sandbox is on") }
             return msg
         }
         let win = ref as! AXUIElement
@@ -114,10 +114,10 @@ enum WindowManager {
         if layout == .fullScreen {
             let cur = (attr(win, "AXFullScreen") as? Bool) ?? false
             let err = AXUIElementSetAttributeValue(win, "AXFullScreen" as CFString, NSNumber(value: !cur))
-            return err == .success ? "\(name): tamam" : "\(name): tam ekran ayarlanamadı (\(err.rawValue))"
+            return err == .success ? T("\(name): tamam", "\(name): done") : T("\(name): tam ekran ayarlanamadı (\(err.rawValue))", "\(name): could not set full screen (\(err.rawValue))")
         }
 
-        guard let pos = point(win), let size = size(win) else { return "\(name): pencere boyutu okunamadı" }
+        guard let pos = point(win), let size = size(win) else { return T("\(name): pencere boyutu okunamadı", "\(name): could not read the window size") }
 
         // AX koordinatları sol üstten başlar. Cocoa koordinatları sol alttan başlar.
         let primaryH = NSScreen.screens[0].frame.height
@@ -143,15 +143,15 @@ enum WindowManager {
             let w = min(size.width, vf.width), h = min(size.height, vf.height)
             target = CGRect(x: vf.midX - w / 2, y: vf.midY - h / 2, width: w, height: h)
         case .fullScreen:
-            return "tamam"
+            return T("tamam", "done")
         }
 
         let axOrigin = CGPoint(x: target.minX, y: primaryH - target.maxY)
         let e1 = setSize(win, target.size)
         let e2 = setPoint(win, axOrigin)
         setSize(win, target.size)   // bazı pencereler ilk boyutu kısıtlıyor
-        if e1 == .success && e2 == .success { return "\(name): tamam" }
-        return "\(name): pencere ayarlanamadı (boyut \(e1.rawValue) konum \(e2.rawValue))"
+        if e1 == .success && e2 == .success { return T("\(name): tamam", "\(name): done") }
+        return T("\(name): pencere ayarlanamadı (boyut \(e1.rawValue) konum \(e2.rawValue))", "\(name): could not move the window (size \(e1.rawValue), position \(e2.rawValue))")
     }
 
     private static func targetApp() -> NSRunningApplication? {

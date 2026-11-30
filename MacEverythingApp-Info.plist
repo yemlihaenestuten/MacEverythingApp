@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Uygulama başına ses: macOS bu açıklama olmadan Sistem Sesi Kaydı iznini sormuyor ve uygulamayı listeye eklemiyor. -->
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Seçtiğiniz uygulamaların sesini ayrı ayrı açıp kısabilmek için uygulamaların sesine erişim gerekiyor. Ses kaydedilmez.</string>
+	<!-- Fan yardımcısını kurarken yönetici parolası penceresi (osascript) için. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Fan yardımcısını kurmak için bir kez yönetici parolası penceresi açılır.</string>
+</dict>
+</plist>

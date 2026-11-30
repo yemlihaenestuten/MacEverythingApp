@@ -1,0 +1,16 @@
+# Bu klasörde başka projeler de var (dicom-viewer, WifiGuard...). Depoya yalnızca
+# MacEverythingApp dosyaları girer: her şey dışarıda, sadece aşağıda adı geçenler içeride.
+/*
+!/.gitignore
+!/README.md
+!/MacEverythingApp/
+!/MacEverythingApp.xcodeproj/
+!/MacEverythingApp-Info.plist
+!/kur.sh
+
+# Derleme çıktıları ve kişisel Xcode ayarları
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
